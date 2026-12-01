@@ -337,6 +337,13 @@
           <div class="fact"><dt>참여</dt><dd>${esc(p.team)}</dd></div>
           <div class="fact"><dt>상태</dt><dd>${esc(p.status)}</dd></div>
         </dl>
+        ${(() => {
+          const st = (window.STORIES || {})[p.id];
+          if (!st) return '';
+          const rows = [['Why', '왜', st.why], ['What', '무엇을', st.what], ['How', '어떻게', st.how], ['Change', '무엇이 달라졌나', st.change]];
+          return `<section class="story will-reveal" aria-label="한눈에 보는 요약" style="${tileVars(p)}">${rows.map(([en, kr, s]) => `
+            <div class="st"><span class="st-k"><b>${en}</b>${kr}</span><p${/^확인 필요/.test(s) ? ' class="st-ask"' : ''}>${esc(s)}</p></div>`).join('')}</section>`;
+        })()}
         <div class="legend"><b style="color:var(--ink-2)">출처 표시</b>${Object.keys(SRC).map((k) => `<span>${badge(k)} ${SRC_LONG[k]}</span>`).join('')}</div>
         <div class="d-layout" style="${tileVars(p)}">
           <nav class="toc" aria-label="목차">${S.map(([k, en], i) => `<a href="#${k}">${String(i + 1).padStart(2, '0')} ${en}</a>`).join('')}</nav>
@@ -354,7 +361,7 @@
       <div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="스크린샷 크게 보기"><button aria-label="닫기">×</button><div><img alt=""><p></p></div></div>`;
 
     motion.headline('#dTitle');
-    motion.reveal('.d-stage, .block');
+    motion.reveal('.d-stage, .block, .story');
     // toc highlight
     const links = $$('.toc a');
     const io = new IntersectionObserver((es) => es.forEach((e) => {
